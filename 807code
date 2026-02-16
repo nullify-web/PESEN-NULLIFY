@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Official PSEB 8th English Simulation</title>
+    <style>
+        :root { --board-blue: #1a237e; --paper-bg: #ffffff; --seal-red: #b71c1c; }
+        body { background: #444; display: flex; flex-direction: column; align-items: center; padding: 20px; font-family: "Times New Roman", Times, serif; }
+        .paper { width: 100%; max-width: 850px; background: var(--paper-bg); padding: 50px; box-shadow: 0 0 30px rgba(0,0,0,0.5); position: relative; border: 1px solid #000; margin-bottom: 100px; }
+        .watermark { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(-45deg); font-size: 70px; color: rgba(0,0,0,0.03); pointer-events: none; z-index: 0; font-weight: bold; }
+        .header-top { text-align: center; border-bottom: 2px double #000; padding-bottom: 10px; margin-bottom: 20px; }
+        .credits { font-size: 11px; color: #444; font-weight: bold; border-left: 3px solid var(--board-blue); padding-left: 10px; margin-bottom: 10px;}
+        .section-header { background: #333; color: white; padding: 10px; margin: 30px 0 15px 0; text-transform: uppercase; letter-spacing: 2px; text-align: center; border-radius: 4px;}
+        .q-block { margin-bottom: 20px; border-bottom: 1px solid #eee; padding-bottom: 10px;}
+        .q-text { font-weight: bold; display: block; font-size: 16px; margin-bottom: 5px;}
+        .input-field { border: none; border-bottom: 1px dotted #555; width: 90%; padding: 5px; font-family: 'Courier New', Courier, monospace; outline: none; background: transparent; }
+        .ans-hint { display: none; color: #2e7d32; font-weight: bold; margin-top: 5px; background: #e8f5e9; padding: 5px; border-radius: 4px; font-size: 0.9em;}
+        .footer-nav { position: fixed; bottom: 0; width: 100%; background: #111; padding: 15px; display: flex; justify-content: center; gap: 20px; z-index: 100; }
+        button { padding: 12px 25px; border-radius: 5px; font-weight: bold; cursor: pointer; border: none; transition: 0.3s;}
+        #submit-btn { background: #4caf50; color: white; }
+        #solved-btn { background: #ff9800; color: white; }
+        #results-wrap { display: none; text-align: center; padding: 40px; }
+    </style>
+</head>
+<body>
+
+<div class="paper" id="paper-main">
+    <div class="watermark">BOARD PAPER 2026</div>
+    <div class="credits">Made by Tiiny Host & Real Papers on Telegram</div>
+    
+    <div class="header-top">
+        <h1 style="margin:0;">PUNJAB SCHOOL EDUCATION BOARD</h1>
+        <h2 style="margin:5px;">English - 80 Question Mega Bank</h2>
+        <p>Time: 3:00 Hours | Max Marks: 80</p>
+    </div>
+
+    <div id="quiz-body"></div>
+</div>
+
+<div class="footer-nav">
+    <button id="solved-btn" onclick="toggleSolved()">SOLVED ANSWERS</button>
+    <button id="submit-btn" onclick="processResults()">CALCULATE FINAL SCORE</button>
+</div>
+
+<div class="paper" id="results-wrap">
+    <h1>BOARD RESULT SUMMARY</h1>
+    <div style="border: 5px double #b71c1c; color: #b71c1c; display: inline-block; padding: 20px; font-size: 40px; font-weight: bold; margin: 20px;" id="score-text">0/80</div>
+    <div id="analysis"></div>
+    <button onclick="location.reload()">RETAKE TEST</button>
+</div>
+
+<script>
+const examData = [
+    { section: "PART 1: THE STORIES (Knowledge & Vocabulary)", items: [
+        { q: "Who is the 'Aged Mother'?", a: "farmer's mother" },
+        { q: "Narrator's obsession in 'Value of Money'?", a: "Bell Computer" },
+        { q: "Cruel governor ruled over which place?", a: "Shinano" },
+        { q: "Saint Ravidas was a spiritual ____.", a: "leader" },
+        { q: "Hafeez Contractor's nightmare was about ____.", a: "math" },
+        { q: "The rope was made of burned ____.", a: "straw" },
+        { q: "The narrator worked to earn ____.", a: "money" },
+        { q: "Saint Ravidas taught ____ of all.", a: "equality" },
+        { q: "What did the mother drop to help the son?", a: "twigs" },
+        { q: "Success is failure turned ____.", a: "inside out" },
+        { q: "Who salutes the soldiers?", a: "APJ Abdul Kalam" },
+        { q: "Hafeez Contractor is a famous ____.", a: "architect" },
+        { q: "What was the 'Treasure Within'?", a: "hidden talent" },
+        { q: "The computer became ____ in 6 months.", a: "outdated" },
+        { q: "Who gave the cruel decree?", a: "governor" },
+        { q: "Saint Ravidas was born in ____.", a: "Varanasi" },
+        { q: "Don't quit even if the road is ____.", a: "uphill" },
+        { q: "The mother's wisdom saved the ____.", a: "country" },
+        { q: "The narrator mowed the ____.", a: "lawn" },
+        { q: "The soldiers protect our ____.", a: "borders" }
+    ]},
+    { section: "PART 2: THE QUESTIONS (Grammar & Usage)", items: [
+        { q: "Did you ____ (finish/finished) the work?", a: "finish" },
+        { q: "Change Voice: 'She sings a song.'", a: "a song is sung by her" },
+        { q: "Change Voice: 'He wrote a letter.'", a: "a letter was written by him" },
+        { q: "Identify Noun: 'Delhi is a big city.'", a: "Delhi" },
+        { q: "Identify Adjective: 'Strong man.'", a: "strong" },
+        { q: "Opposite of 'Cruel'?", a: "kind" },
+        { q: "Opposite of 'Ancient'?", a: "modern" },
+        { q: "Plural of 'Story'?", a: "stories" },
+        { q: "Plural of 'Knife'?", a: "knives" },
+        { q: "Does he ____ (play/plays) daily?", a: "play" },
+        { q: "Gender of 'Prince'?", a: "princess" },
+        { q: "Article: ____ Himalayan mountains.", a: "the" },
+        { q: "Article: ____ honest man.", a: "an" },
+        { q: "Past of 'Go'?", a: "went" },
+        { q: "Past of 'Buy'?", a: "bought" },
+        { q: "Degree: Iron is ____ (hard) than wood.", a: "harder" },
+        { q: "Degree: He is the ____ (good) boy.", a: "best" },
+        { q: "Pronoun for 'The Teachers'?", a: "they" },
+        { q: "Conjunction: Work hard ____ you will fail.", a: "or" },
+        { q: "Preposition: The bird is ___ the tree.", a: "on" },
+        { q: "Synonym of 'Large'?", a: "big" },
+        { q: "Synonym of 'Glad'?", a: "happy" },
+        { q: "One who makes furniture is a ____.", a: "carpenter" },
+        { q: "Identify Verb: 'Running fast.'", a: "running" },
+        { q: "I ____ (am/is) a student.", a: "am" },
+        { q: "You ____ (is/are) late.", a: "are" },
+        { q: "Gender of 'Uncle'?", a: "aunt" },
+        { q: "Plural of 'Child'?", a: "children" },
+        { q: "Did he ____ (see/saw) the Taj?", a: "see" },
+        { q: "Always use ____ letter at start of sentence.", a: "capital" }
+    ]},
+    { section: "PART 3: APPLICATIONS & NOTICES (Format & Key Facts)", items: [
+        { q: "A notice must be kept inside a ____.", a: "box" },
+        { q: "Where is 'Date' written in a notice?", a: "top left" },
+        { q: "Formal application to Principal ends with: Yours ____.", a: "obediently" },
+        { q: "Informal letter to friend ends with: Yours ____.", a: "lovingly" },
+        { q: "In a notice, the word 'NOTICE' should be in ____.", a: "capitals" },
+        { q: "Fee concession is applied to the ____.", a: "principal" },
+        { q: "Sick leave application requires a reason like ____.", a: "fever" },
+        { q: "Notice should be ____ (Long/Short).", a: "short" },
+        { q: "Formal letter address is of the ____.", a: "receiver" },
+        { q: "Notice includes Date, Time, and ____.", a: "venue" },
+        { q: "Purpose of notice is to give ____.", a: "information" },
+        { q: "Change of section request is sent to ____.", a: "principal" },
+        { q: "To the Principal, Govt. Sr. Sec. ____.", a: "school" },
+        { q: "Subject should be written in ____ letter.", a: "formal" },
+        { q: "Notice writer's name comes at the ____.", a: "bottom" },
+        { q: "Notice must have a clear ____.", a: "heading" },
+        { q: "Application: I beg to ____ that...", a: "say" },
+        { q: "Application: Kindly grant me ____ for 2 days.", a: "leave" },
+        { q: "A notice is usually written for ____ students.", a: "school" },
+        { q: "Application: I am a student of ____ 8th.", a: "class" },
+        { q: "Application to Principal for Remission of ____.", a: "fine" },
+        { q: "Notice about Lost and ____.", a: "found" },
+        { q: "In formal letters, we use 'Sir/____'.", a: "madam" },
+        { q: "Application for Urgent Piece of ____.", a: "work" },
+        { q: "A notice tells 'What', 'When' and '____'.", a: "where" },
+        { q: "Notice: Students are hereby ____.", a: "informed" },
+        { q: "Official letter date: 16 Feb, ____.", a: "2026" },
+        { q: "In a notice, name of ____ comes first.", a: "institution" },
+        { q: "Applications are part of ____ writing.", a: "formal" },
+        { q: "Final: Always write your name at the ____.", a: "end" }
+    ]}
+];
+
+function loadQuiz() {
+    const container = document.getElementById('quiz-body');
+    let globalIndex = 0;
+    examData.forEach(sec => {
+        container.innerHTML += `<div class="section-header">${sec.section}</div>`;
+        sec.items.forEach(item => {
+            container.innerHTML += `
+                <div class="q-block">
+                    <span class="q-text">Q${globalIndex+1}. ${item.q}</span>
+                    <input type="text" class="input-field" id="ans${globalIndex}" placeholder="...">
+                    <div class="ans-hint" id="hint${globalIndex}">Key: ${item.a}</div>
+                </div>`;
+            globalIndex++;
+        });
+    });
+}
+
+function toggleSolved() {
+    const hints = document.querySelectorAll('.ans-hint');
+    const isShowing = hints[0].style.display === "block";
+    hints.forEach(h => h.style.display = isShowing ? "none" : "block");
+}
+
+function processResults() {
+    let score = 0;
+    let idx = 0;
+    examData.forEach(sec => sec.items.forEach(item => {
+        const val = document.getElementById('ans'+idx).value.trim().toLowerCase();
+        if(val.includes(item.a.toLowerCase())) score++;
+        idx++;
+    }));
+    document.getElementById('paper-main').style.display = "none";
+    document.getElementById('results-wrap').style.display = "block";
+    document.getElementById('score-text').innerText = score + " / 80";
+}
+
+loadQuiz();
+</script>
+</body>
+</html>
